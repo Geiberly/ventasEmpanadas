@@ -1,0 +1,33 @@
+{
+    # Da prioridad a archivos estáticos sobre PHP
+    order file_server before php_server
+}
+
+:{$PORT:8080} {
+    root * /app/public
+    encode zstd gzip
+
+    # === SERVIR ASSETS DE VITE ===
+    handle_path /build/* {
+        root * /app/public
+        file_server
+    }
+
+    # === SERVIR OTROS ARCHIVOS ESTÁTICOS ===
+    handle_path /storage/* {
+        root * /app/public
+        file_server
+    }
+    handle_path /favicon.ico {
+        root * /app/public
+        file_server
+    }
+    handle_path /robots.txt {
+        root * /app/public
+        file_server
+    }
+
+    # === ENRUTAMIENTO LARAVEL ===
+    try_files {path} {path}/ /index.php?{query}
+    php_server
+}
